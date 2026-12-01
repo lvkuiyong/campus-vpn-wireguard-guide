@@ -1,0 +1,41 @@
+# WireGuard VPS 端配置模板（中转）
+# ============================================================
+# 这是模板，不是能直接用的配置。
+# 用法：复制为 /etc/wireguard/wg0.conf，把所有 <...> 占位符换成真值，
+#       密钥用 `wg genkey` / `wg pubkey` 现生成，不要把填好真值的
+#       配置文件提交到公开仓库、发到群里或截图外传。
+# ============================================================
+
+[Interface]
+# VPS 自己的私钥（wg genkey 现生成，只放在 VPS 上）
+PrivateKey = <YOUR_VPS_PRIVATE_KEY>
+# VPS 在 WireGuard 内网的地址，示例 10.200.200.1/24
+# 网段请用不与校园网段、路由器 LAN 冲突的私有网段
+Address = <WG_VPS_ADDRESS>
+# 监听端口，默认 51820/UDP；VPS 防火墙只放行这一个端口
+ListenPort = <YOUR_WG_PORT>
+# MTU：WireGuard 常用值，隧道不通时先排查这一项
+MTU = 1420
+
+# --- Peer：OpenWrt 路由器 ---
+[Peer]
+# 路由器的公钥（wg pubkey 算出）
+PublicKey = <ROUTER_PUBLIC_KEY>
+# 允许从这个 Peer 来的流量：
+# WireGuard 内网地址 + 路由器后面的网段（路由器 LAN + 校园网段），
+# 这是手机能经 VPS 到达内网的关键，缺了子网就只能到路由器、到不了内网
+AllowedIPs = <WG_ROUTER_ADDRESS>, <YOUR_ROUTER_LAN>, <YOUR_CAMPUS_SUBNET>
+# 路由器在 NAT 后面，靠 keepalive 保持映射不断
+PersistentKeepalive = 25
+
+# --- Peer：手机 ---
+[Peer]
+# 手机的公钥（wg pubkey 算出）
+PublicKey = <PHONE_PUBLIC_KEY>
+# 只允许手机自己的 WireGuard 内网地址，不要在这里写内网网段
+AllowedIPs = <WG_PHONE_ADDRESS>
+# 手机平时不常在线，keepalive 可留空或写 25
+PersistentKeepalive = 25
+
+# 每加一部手机，在下面再加一个 [Peer]，单独生成一对密钥、单独分配地址，
+# 不要多部手机共用同一套密钥和地址。

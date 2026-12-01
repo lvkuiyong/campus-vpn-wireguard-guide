@@ -1,0 +1,8 @@
+# 忽略填好真实值的配置和本地生成物
+*.conf
+!*.example
+*.key
+*.pub
+*.log
+.DS_Store
+__pycache__/

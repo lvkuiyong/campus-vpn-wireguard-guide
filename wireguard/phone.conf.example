@@ -1,0 +1,35 @@
+# WireGuard 手机端配置模板（分流版）
+# ============================================================
+# 这是模板，不是能直接用的配置。
+# 用法：手机装官方 WireGuard App，导入本文件（或用二维码生成工具
+#       把本文件内容转成二维码扫码导入），把所有 <...> 占位符换成真值，
+#       密钥用 `wg genkey` / `wg pubkey` 现生成，不要把填好真值的
+#       配置文件提交到公开仓库、发到群里或截图外传。
+# ============================================================
+
+[Interface]
+# 手机自己的私钥（wg genkey 现生成，只放在手机上）
+PrivateKey = <YOUR_PHONE_PRIVATE_KEY>
+# 手机在 WireGuard 内网的地址，示例 10.200.200.3/24
+Address = <WG_PHONE_ADDRESS>
+# DNS：用公共 DNS 即可；想用内网 DNS 时改成内网 DNS 地址
+DNS = 8.8.8.8
+MTU = 1420
+
+[Peer]
+# VPS 的公钥（wg pubkey 算出）
+PublicKey = <VPS_PUBLIC_KEY>
+# VPS 的公网地址和端口
+Endpoint = <YOUR_VPS_IP>:<YOUR_WG_PORT>
+# 分流（推荐）：只让这三部分走 VPN，平时上网不走 VPN，省流量
+#   1. WireGuard 内网网段
+#   2. 路由器 LAN 网段
+#   3. 校园网段
+AllowedIPs = <YOUR_WG_NETWORK>, <YOUR_ROUTER_LAN>, <YOUR_CAMPUS_SUBNET>
+# 手机切后台、息屏后隧道可能断，keepalive 保持在线
+PersistentKeepalive = 25
+
+# --- 全量版（偶尔用，用完改回分流）---
+# 想让手机看起来像校园网 IP 时，把上面 AllowedIPs 整行改成：
+# AllowedIPs = 0.0.0.0/0
+# 全量走 VPN 费流量、延迟高，平时别开。
